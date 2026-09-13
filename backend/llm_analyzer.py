@@ -57,21 +57,23 @@ logger = logging.getLogger(__name__)
 # Configuration Constants
 # ===========================================================================
 
-DEFAULT_MODEL       = "gemini-2.5-flash"   # Gemini 2.5 Flash — fastest, separate quota
+DEFAULT_MODEL       = "gemini-3.6-flash"    # Gemini 3.6 Flash — current recommended model
 DEFAULT_TEMPERATURE = 0.2
 MAX_OUTPUT_TOKENS   = 4096
 MAX_INPUT_CHARS     = 12_000
 REQUEST_TIMEOUT     = 60
 
 # Model fallback chain — tried in order when one is unavailable/quota-exhausted
-# All confirmed available via ModelService.ListModels with this API key
+# Updated Sep 2026: gemini-2.0-flash removed by Google, replaced with 3.x models
 FALLBACK_MODELS = [
-    "gemini-2.5-flash",        # Primary — separate quota, best quality
-    "gemini-2.0-flash",        # Fallback 1
-    "gemini-2.0-flash-lite",   # Fallback 2 — lighter, separate quota
-    "gemini-flash-latest",     # Fallback 3 — alias, always points to latest
-    "gemini-flash-lite-latest",# Fallback 4
+    "gemini-3.6-flash",        # Primary — current recommended model
+    "gemini-3.8-flash",        # Fallback 1 — newest available
+    "gemini-3.5-flash",        # Fallback 2
+    "gemini-3.1-flash-lite",   # Fallback 3 — lighter, faster
+    "gemini-flash-latest",     # Fallback 4 — alias, always points to latest
+    "gemini-flash-lite-latest",# Fallback 5
 ]
+
 
 RETRY_MAX_ATTEMPTS  = 3
 RETRY_BASE_DELAY    = 2.0
@@ -670,8 +672,20 @@ def analyze_resume(
         err = str(exc)
         err_lower = err.lower()
 
+        # ── Model deprecated / not found ─────────────────────────
+        if any(k in err_lower for k in (
+            "no longer available", "not found", "is not available",
+            "model not found", "404", "deprecated",
+        )):
+            msg = (
+                f"Model no longer available. Google has retired this model. "
+                f"The system will auto-switch to a newer model. Please try again."
+            )
+            error_type = "model_deprecated"
+            logger.warning("Model deprecated, will fallback: %s", err[:200])
+
         # ── Auth error ────────────────────────────────────────────
-        if "API_KEY" in err.upper() or "api key" in err_lower:
+        elif "API_KEY" in err.upper() or "api key" in err_lower:
             msg = "Invalid API key. Please check GOOGLE_API_KEY in your .env file."
             error_type = "auth"
 

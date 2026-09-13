@@ -198,12 +198,13 @@ def show():
                 key="settings_api_key_input",
             )
 
-            # Model selector — only models confirmed available via ListModels
-            current_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+            # Model selector — updated Sep 2026 with currently available models
+            current_model = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
             model_options = [
-                "gemini-2.5-flash",           # Recommended — latest, best quality
-                "gemini-2.0-flash",            # Fast, reliable
-                "gemini-2.0-flash-lite",       # Lighter, good for high volume
+                "gemini-3.6-flash",            # Recommended — current best model
+                "gemini-3.8-flash",            # Newest available
+                "gemini-3.5-flash",            # Fast, reliable
+                "gemini-3.1-flash-lite",       # Lighter, good for high volume
                 "gemini-flash-latest",         # Always points to latest flash
                 "gemini-flash-lite-latest",    # Always points to latest flash-lite
             ]
